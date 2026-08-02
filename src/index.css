@@ -605,6 +605,10 @@ body {
   .save-btn {
     padding: 5px 0;
   }
+
+  .user-email-text {
+    font-size: 10px;
+  }
   .sidebar {
     position: relative;
     top: 0;
