@@ -11,43 +11,58 @@ dotenv.config();
 
 const app = express();
 
-// --- CORS Configuration ---
-const allowedOrigins = [
-  'https://thinkpad-ai.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000'
-];
-
-app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or Postman)
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-      return callback(new Error(msg), false);
-    }
-    return callback(null, true);
-  },
-  credentials: true
-}));
+// -------------------- Middleware --------------------
 
 app.use(express.json());
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/flashcards_db';
+const allowedOrigins = [
+  "http://localhost:5173",           // Local Vite frontend
+  "https://thinkpad-ai.vercel.app",  // Production frontend
+];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header (e.g., Postman)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+    credentials: true,
+  })
+);
+
+// -------------------- MongoDB Connection --------------------
+const MONGO_URI = process.env.MONGO_URI;
 const PORT = process.env.PORT || 5000;
 
-// --- Database Connection ---
-mongoose
-  .connect(MONGO_URI)
-  .then(() => console.log('⚡ MongoDB Connected Successfully'))
-  .catch((err) => console.log('⚠️ MongoDB Error:', err.message));
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("✅ MongoDB Atlas Connected");
+  } catch (err) {
+    console.error("❌ MongoDB Connection Failed");
+    console.error(err); // Print the full error object
+    process.exit(1);
+  }
+};
 
-// --- API Route Mounts ---
+connectDB();
+
+// -------------------- Routes --------------------
+app.get('/', (req, res) => {
+  res.send('Flashcards AI Backend Running');
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/generate', generateRoutes);
 app.use('/api/decks', deckRoutes);
 
-// --- Start Server ---
+// -------------------- Start Server --------------------
 app.listen(PORT, () => {
-  console.log(`✅ Flashcard AI Backend running on port ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
