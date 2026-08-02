@@ -5,6 +5,9 @@ import StudyCard from './components/StudyCard';
 import './index.css';
 
 export default function Flashcard() {
+
+  const API_URL = import.meta.env.VITE_API_URL;
+
   // Auth States
   const [token, setToken] = useState(() => localStorage.getItem('token') || '');
   const [userEmail, setUserEmail] = useState(() => localStorage.getItem('userEmail') || '');
@@ -37,7 +40,7 @@ export default function Flashcard() {
 
   const fetchDecks = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/decks', {
+      const res = await fetch(`${API_URL}/api/decks`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -53,9 +56,9 @@ export default function Flashcard() {
     e.preventDefault();
     setAuthError('');
     const endpoint = isLoginView ? '/api/auth/login' : '/api/auth/register';
-    
+
     try {
-      const res = await fetch(`http://localhost:5000${endpoint}`, {
+      const res = await fetch(`${API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: authEmail, password: authPassword }),
@@ -97,7 +100,7 @@ export default function Flashcard() {
     setIsFlipped(false);
 
     try {
-      const res = await fetch('http://localhost:5000/api/generate', {
+      const res = await fetch(`${API_URL}/api/generate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
@@ -127,7 +130,7 @@ export default function Flashcard() {
 
     try {
       const title = deckTitle.trim() || `Deck #${savedDecks.length + 1}`;
-      const res = await fetch('http://localhost:5000/api/decks', {
+      const res = await fetch(`${API_URL}/api/decks`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -150,7 +153,7 @@ export default function Flashcard() {
   const handleDeleteDeck = async (id, e) => {
     e.stopPropagation();
     try {
-      await fetch(`http://localhost:5000/api/decks/${id}`, {
+      await fetch(`${API_URL}/api/decks/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
