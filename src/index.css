@@ -602,6 +602,9 @@ body {
     gap: 1.25rem;
   }
 
+  .save-btn {
+    padding: 5px 0;
+  }
   .sidebar {
     position: relative;
     top: 0;
@@ -629,7 +632,7 @@ body {
 
 @media (min-width: 2560px) {
   :root {
-    --font-scale: 1.25rem; 
+    --font-scale: 1.25rem;
   }
 
   .content-layout {
