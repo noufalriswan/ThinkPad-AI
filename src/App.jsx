@@ -1,6 +1,6 @@
 import React from 'react';
-import Flashcard from './Flashcard';
+import InterviewCoach from './InterviewCoach';
 
 export default function App() {
-  return <Flashcard />;
+  return <InterviewCoach />;
 }

@@ -1,13 +1,12 @@
+// Load .env before any other module reads process.env
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
 
 import authRoutes from './routes/auth.js';
-import generateRoutes from './routes/generate.js';
-import deckRoutes from './routes/decks.js';
-
-dotenv.config();
+import interviewRoutes from './routes/interview.js';
+import sessionRoutes from './routes/sessions.js';
 
 const app = express();
 
@@ -55,12 +54,12 @@ connectDB();
 
 // -------------------- Routes --------------------
 app.get('/', (req, res) => {
-  res.send('Flashcards AI Backend Running');
+  res.send('Interview Coach AI Backend Running');
 });
 
 app.use('/api/auth', authRoutes);
-app.use('/api/generate', generateRoutes);
-app.use('/api/decks', deckRoutes);
+app.use('/api/interview', interviewRoutes);
+app.use('/api/sessions', sessionRoutes);
 
 // -------------------- Start Server --------------------
 app.listen(PORT, () => {

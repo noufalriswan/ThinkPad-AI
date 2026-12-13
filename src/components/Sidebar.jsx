@@ -1,52 +1,83 @@
 import React from 'react';
+import { scoreTone } from '../utils/score';
 
-export default function Sidebar({
-  token,
-  savedDecks,
-  onSelectDeck,
-  onDeleteDeck,
-}) {
+export default function Sidebar({ token, sessions, activeId, onSelectSession, onDeleteSession, onSignIn }) {
+  const scored = sessions.filter((s) => typeof s.averageScore === 'number');
+  const overall = scored.length
+    ? Math.round((scored.reduce((sum, s) => sum + s.averageScore, 0) / scored.length) * 10) / 10
+    : null;
+
   return (
-    <div className="sidebar-card">
-      <h3 style={{ marginTop: 0 }}>📂 My Private Decks ({savedDecks.length})</h3>
+    <aside className="sidebar">
+      <div className="sidebar-head">
+        <h2>Practice history</h2>
+        {token && <span className="badge">{sessions.length}</span>}
+      </div>
+
+      {overall !== null && (
+        <div className="stat-card">
+          <span>Overall average</span>
+          <strong className={`tone-text tone-${scoreTone(overall)}`}>
+            {overall}
+            <small>/10</small>
+          </strong>
+        </div>
+      )}
 
       {!token ? (
-        <p style={{ color: '#6b7280', fontSize: '0.88rem' }}>
-          Sign in to view your saved flashcard collections.
-        </p>
-      ) : savedDecks.length === 0 ? (
-        <p style={{ color: '#6b7280', fontSize: '0.88rem' }}>No saved decks yet.</p>
+        <div className="empty">
+          <span className="empty-icon">🔒</span>
+          <p>Sign in to save sessions and track your progress over time.</p>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onSignIn}>
+            Sign in
+          </button>
+        </div>
+      ) : sessions.length === 0 ? (
+        <div className="empty">
+          <span className="empty-icon">🗂️</span>
+          <p>No saved sessions yet. Finish a mock interview and hit “Save session”.</p>
+        </div>
       ) : (
-        savedDecks.map((deck) => (
-          <div
-            key={deck._id}
-            style={{
-              background: 'rgba(31, 41, 55, 0.5)',
-              padding: '12px',
-              borderRadius: '10px',
-              marginTop: '8px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              cursor: 'pointer',
-            }}
-            onClick={() => onSelectDeck(deck.cards)}
-          >
-            <div>
-              <strong>{deck.title}</strong>
-              <div style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                {deck.cards.length} cards
+        <div className="session-list">
+          {sessions.map((s) => {
+            const answered = s.questions.filter((q) => q.evaluation?.score !== undefined).length;
+            return (
+              <div
+                key={s._id}
+                role="button"
+                tabIndex={0}
+                className={`session ${s._id === activeId ? 'is-active' : ''}`}
+                onClick={() => onSelectSession(s)}
+                onKeyDown={(e) => e.key === 'Enter' && onSelectSession(s)}
+              >
+                <div className="session-body">
+                  <span className="session-title">{s.title}</span>
+                  <span className="session-meta">
+                    {answered}/{s.questions.length} answered ·{' '}
+                    {new Date(s.updatedAt || s.createdAt).toLocaleDateString(undefined, {
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
+                </div>
+                {typeof s.averageScore === 'number' && (
+                  <span className={`badge tone-${scoreTone(s.averageScore)}`}>{s.averageScore}</span>
+                )}
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label={`Delete ${s.title}`}
+                  onClick={(e) => onDeleteSession(s._id, e)}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                  </svg>
+                </button>
               </div>
-            </div>
-            <button
-              onClick={(e) => onDeleteDeck(deck._id, e)}
-              style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}
-            >
-              🗑️
-            </button>
-          </div>
-        ))
+            );
+          })}
+        </div>
       )}
-    </div>
+    </aside>
   );
 }

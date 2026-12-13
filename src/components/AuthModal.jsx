@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 export default function AuthModal({
   show,
@@ -10,62 +10,78 @@ export default function AuthModal({
   authPassword,
   setAuthPassword,
   authError,
-  handleAuth
+  handleAuth,
 }) {
+  // Close on Escape
+  useEffect(() => {
+    if (!show) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [show, onClose]);
+
   if (!show) return null;
 
   return (
-    <div className="auth-modal-overlay" onClick={onClose}>
-      <div className="auth-modal-card" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">&times;</button>
-        
-        <div className="auth-modal-header">
-          <h2>{isLoginView ? 'Welcome Back' : 'Create Account'}</h2>
-          <p>{isLoginView ? 'Enter your credentials to access your saved decks' : 'Sign up to start building AI flashcard decks'}</p>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="Close">
+          &times;
+        </button>
+
+        <div className="modal-head">
+          <img className="brand-mark" src="/favicon.svg" alt="" />
+          <h2 id="auth-title">{isLoginView ? 'Welcome back' : 'Create your account'}</h2>
+          <p>
+            {isLoginView
+              ? 'Sign in to access your saved practice sessions.'
+              : 'Save mock interviews and track your progress.'}
+          </p>
         </div>
 
-        {authError && <div className="auth-error-banner">⚠️ {authError}</div>}
+        {authError && <div className="alert alert-error">{authError}</div>}
 
-        <form onSubmit={handleAuth} className="auth-form">
-          <div className="auth-input-group">
-            <label>Email Address</label>
+        <form onSubmit={handleAuth} className="form">
+          <div className="field">
+            <label className="label" htmlFor="auth-email">Email</label>
             <input
+              id="auth-email"
               type="email"
               required
+              autoFocus
+              autoComplete="email"
               placeholder="name@example.com"
               value={authEmail}
               onChange={(e) => setAuthEmail(e.target.value)}
-              className="auth-input"
+              className="input"
             />
           </div>
 
-          <div className="auth-input-group">
-            <label>Password</label>
+          <div className="field">
+            <label className="label" htmlFor="auth-password">Password</label>
             <input
+              id="auth-password"
               type="password"
               required
+              autoComplete={isLoginView ? 'current-password' : 'new-password'}
               placeholder="••••••••"
               value={authPassword}
               onChange={(e) => setAuthPassword(e.target.value)}
-              className="auth-input"
+              className="input"
             />
           </div>
 
-          <button type="submit" className="auth-submit-btn">
-            {isLoginView ? 'Sign In' : 'Register Account'}
+          <button type="submit" className="btn btn-primary btn-lg btn-block">
+            {isLoginView ? 'Sign in' : 'Create account'}
           </button>
         </form>
 
-        <div className="auth-switch-footer">
-          <span>{isLoginView ? "Don't have an account?" : "Already have an account?"}</span>
-          <button 
-            type="button" 
-            className="auth-switch-link"
-            onClick={() => setIsLoginView(!isLoginView)}
-          >
-            {isLoginView ? 'Sign Up' : 'Sign In'}
+        <p className="modal-foot">
+          {isLoginView ? "Don't have an account? " : 'Already have an account? '}
+          <button type="button" className="link" onClick={() => setIsLoginView(!isLoginView)}>
+            {isLoginView ? 'Sign up' : 'Sign in'}
           </button>
-        </div>
+        </p>
       </div>
     </div>
   );
